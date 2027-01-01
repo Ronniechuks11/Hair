@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f0">
+  <meta name="description" content="Beautiful cakes, delicious small chops, surprise packages, gift boxes, money bouquets and customised gifts for your special moments.">
+  <meta property="og:title" content="Hairah Cake and More | Cakes & Thoughtful Gifts">
+  <meta property="og:description" content="Thoughtful cakes, treats and gifts for the moments that matter.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hairah Cake and More">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="{{ url_for('static', filename='images/pink-celebration-cake.jpg', _external=True) }}">
+  <title>{% block title %}Hairah Cake and More | Cakes & Thoughtful Gifts{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ 'admin-login-page' if request.endpoint == 'auth.admin_login' else '' }}">
+  <div class="announcement"><span>MADE FOR THE MOMENTS THAT MATTER</span><span class="announcement-sep">✦</span><span>Thoughtful treats. Personal touches.</span></div>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}" aria-label="Hairah Cake and More home">
+      <span class="brand-mark">H<span>✳</span></span>
+      <span class="brand-copy"><strong>hairah</strong><small>CAKE & MORE</small></span>
+    </a>
+    <button class="nav-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' else '' }}">Home</a>
+      <a href="{{ url_for('shop.catalogue') }}">Shop</a>
+      <div class="nav-dropdown"><a href="{{ url_for('shop.catalogue') }}#categories">Categories <span>⌄</span></a>
+        <div class="dropdown-menu">{% for cat in nav_categories %}<a href="{{ url_for('shop.catalogue', category=cat.slug) }}">{{ cat.name }}</a>{% endfor %}</div>
+      </div>
+      <a href="{{ url_for('main.about') }}">Our Story</a>
+      <a href="{{ url_for('main.gallery') }}">Gallery</a>
+      <a href="{{ url_for('main.contact') }}">Contact</a>
+      {% if current_user.is_authenticated %}
+        <a class="mobile-account-link" href="{{ url_for('account.dashboard') }}">My account</a>
+      {% else %}<a class="mobile-account-link" href="{{ url_for('auth.login') }}">Sign in</a>{% endif %}
+    </nav>
+    <div class="header-actions">
+      {% if current_user.is_authenticated %}
+        <a class="icon-link" href="{{ url_for('notifications.index') }}" aria-label="Notifications">♡{% if unread_notifications %}<i class="notification-dot">{{ unread_notifications }}</i>{% endif %}</a>
+        <a class="account-link" href="{{ url_for('admin.dashboard') if current_user.is_admin else url_for('account.dashboard') }}">{{ 'Studio' if current_user.is_admin else 'Account' }}</a>
+      {% else %}<a class="account-link" href="{{ url_for('auth.login') }}">Sign in</a>{% endif %}
+      <a class="cart-link" href="{{ url_for('shop.cart') }}" aria-label="Shopping bag"><span class="bag-icon">⌑</span><span>Bag</span><b>{{ cart_count() }}</b></a>
+    </div>
+  </header>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}<button aria-label="Dismiss" onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer{{ ' site-footer-admin-login' if request.endpoint == 'auth.admin_login' else '' }}">
+    <div class="footer-main">
+      <div class="footer-brand"><a class="brand brand-light" href="{{ url_for('main.index') }}"><span class="brand-mark">H<span>✳</span></span><span class="brand-copy"><strong>hairah</strong><small>CAKE & MORE</small></span></a>
+        <p>Beautiful cakes, delicious treats and thoughtful gifts for the moments you'll remember.</p>
+        <div class="footer-social"><a href="{{ site_settings.get('instagram_url') or '#' }}" aria-label="Instagram">ig</a><span aria-label="Facebook">f</span><span aria-label="TikTok">tk</span></div>
+      </div>
+      <div><h4>Explore</h4><a href="{{ url_for('shop.catalogue') }}">Shop all</a><a href="{{ url_for('main.about') }}">Our story</a><a href="{{ url_for('main.gallery') }}">Gallery</a><a href="{{ url_for('applications.custom_order') }}">Custom order</a></div>
+      <div><h4>Categories</h4>{% for cat in nav_categories %}<a href="{{ url_for('shop.catalogue', category=cat.slug) }}">{{ cat.name }}</a>{% endfor %}</div>
+      <div class="newsletter"><h4>A little sweetness in your inbox</h4><p>New creations and thoughtful gifting ideas, occasionally.</p><form action="{{ url_for('main.newsletter') }}" method="post" class="newsletter-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="email" name="email" placeholder="Your email address" required aria-label="Email address"><button aria-label="Subscribe">→</button></form><small>{{ site_settings.get('business_email') or 'Business email to be confirmed' }} · {{ site_settings.get('business_phone') or 'Phone to be confirmed' }}</small></div>
+    </div>
+    <div class="footer-bottom"><span>© {{ now_year if now_year else 2027 }} Hairah Cake & More. All rights reserved.</span><div><a href="{{ url_for('main.policies', slug='privacy') }}">Privacy</a><a href="{{ url_for('main.policies', slug='terms') }}">Terms</a><a href="{{ url_for('main.policies', slug='refunds') }}">Refund policy</a></div><span class="demo-note">DEMONSTRATION WEBSITE</span></div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/site.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

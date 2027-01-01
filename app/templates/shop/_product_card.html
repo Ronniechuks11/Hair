@@ -1,0 +1,4 @@
+<article class="product-card reveal">
+  <a class="product-photo" href="{{ url_for('shop.product_detail', slug=product.slug) }}"><img src="{{ url_for('uploaded_media', filename=product.image[8:]) if product.image.startswith('uploads/') else url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" loading="lazy"><span class="product-tag">DEMO PRICE</span><span class="quick-view">View details ↗</span></a>
+  <div class="product-info"><div class="product-category">{{ product.category.name }}</div><h3><a href="{{ url_for('shop.product_detail', slug=product.slug) }}">{{ product.name }}</a></h3><div class="product-bottom"><strong>{{ money(product.price) }}</strong><form action="{{ url_for('shop.add_to_cart', product_id=product.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="add-round" aria-label="Add {{ product.name }} to bag">+</button></form></div></div>
+</article>
